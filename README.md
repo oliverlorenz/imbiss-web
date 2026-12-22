@@ -1,0 +1,41 @@
+# 🌭 Imbiss Web
+
+Die Imbissbuden-Simulation *IMBISS PC 5.4* (Thomas Bauer, 1991) als Browserspiel in
+TypeScript: die alten Spielregeln und VGA-Bilder mit einer neuen Oberfläche für Maus
+und Touch.
+
+| Einkaufen | Verkaufen |
+|:---:|:---:|
+| ![Einkauf](docs/einkauf.png) | ![Verkaufstag](docs/verkauf.png) |
+
+## Starten
+
+Benötigt Node.js (getestet mit Version 24).
+
+```sh
+npm install
+npm run dev     # Entwicklungsserver
+npm test        # Tests der Spielregeln
+npm run build   # statische Seite in dist/
+```
+
+## Das Spiel
+
+Du hast 10 DM und 2 bis 30 Wochen Zeit. Kaufe ein (nur werktags, einmal am Tag), lege
+deine Preise in Pfennigen fest und öffne den Laden. Temperatur, Wochentag und Preise
+bestimmen die Kundschaft. `F7` ist die Chef-Taste.
+
+## Verhältnis zum Original
+
+Die Spielregeln samt Eigenheiten sind aus der Rekonstruktion in
+[oliverlorenz/imbiss-pc](https://github.com/oliverlorenz/imbiss-pc) übertragen. Die
+Tests prüfen gegen diesen Stand, nicht gegen die laufende `EXE`. Anders als im Original
+kauft man alle Waren in einem Schritt ein. Ein Spielstand wird nicht gespeichert.
+
+## Herkunft und Rechte
+
+Spielidee, Regeln, Bilder und Texte der Chef-Taste stammen aus *IMBISS PC* von Thomas
+Bauer. Die Originalanleitung erlaubt, das Programm zu kopieren und weiterzugeben, aber
+keine Änderungen am Programmcode ohne Einverständnis des Autors. Diese
+Neuimplementierung entstand ohne Mitwirkung des Autors, mit
+[Claude Code](https://claude.com/claude-code).

@@ -1,0 +1,12 @@
+# CLAUDE.md
+
+Browser-Neuimplementierung von *IMBISS PC 5.4* in TypeScript (Vite, Vitest, ohne
+Framework). Sprache in Code, Doku und Commits: Deutsch.
+
+- Die Oberfläche ist modernisiert, die **Spielregeln bleiben wie im Original**, auch
+  Eigenheiten wie die, dass eine zu teure Ware die ganze Warengruppe vertreibt.
+- `src/game/rules.ts` ist reine Logik ohne DOM, Zufall wird als `Rng` übergeben.
+  Maßstab ist `src/imbiss.pas` im Repo `oliverlorenz/imbiss-pc`. Regeländerungen nur
+  mit Test.
+- `src/ui/` rendert die Bildschirme, `assets/` stammt aus der Original-EXE.
+- Prüfen: `npm test`, `npm run build`, Oberfläche auch in 375 px Breite ansehen.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Imbiss</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌭</text></svg>" />
+  </head>
+  <body>
+    <header>
+      <span class="logo">🌭 IMBISS</span>
+      <button class="ghost" data-action="help">Anleitung</button>
+      <button class="ghost" data-action="boss" title="F7">Chef kommt!</button>
+      <button class="ghost" data-action="quit">Neustart</button>
+    </header>
+    <main id="app"></main>
+
+    <dialog id="help">
+      <h2>Anleitung</h2>
+      <p>Du hast 10 DM Startkapital. Verdiene in deiner Imbissbude so viel wie möglich.</p>
+      <ul>
+        <li>Temperatur, Wochentag und deine Preise bestimmen die Kundschaft.</li>
+        <li>Einkaufen geht einmal pro Tag und nur an Wochentagen.</li>
+        <li>Alle Preise in Pfennigen.</li>
+      </ul>
+      <p class="muted">Nach „IMBISS PC 5.4“ von Thomas Bauer (1991).</p>
+      <form method="dialog"><button>Schließen</button></form>
+    </dialog>
+
+    <div id="boss" hidden>
+      <pre></pre>
+      <footer>Bearbeiten Sie bitte Ihren Text · zurück mit <u>Esc</u> oder Antippen</footer>
+    </div>
+
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
