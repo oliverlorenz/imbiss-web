@@ -17,5 +17,12 @@ Framework). Sprache in Code, Doku und Commits: Deutsch.
 - Produktnamen und -symbole sind Nutzereingaben: vor `innerHTML` durch `escapeHtml`.
 - Stammdaten (Originalwaren und -gruppen mit Namen, Symbolen, Werten) stehen in
   `src/game/data.json`. Die Reihenfolge der Waren ist fest, ein Test sichert die Daten ab.
-- `src/ui/` rendert die Bildschirme, `assets/` stammt aus der Original-EXE.
-- Prüfen: `npm test`, `npm run build`, Oberfläche auch in 375 px Breite ansehen.
+- `src/ui/screens/` rendert die Spielbildschirme, `src/ui/dialog/` den Einstellungsdialog,
+  `src/ui/context.ts` hält Einstellungen und Katalog, `main.ts` verdrahtet nur.
+  `assets/` stammt aus der Original-EXE.
+- Prüfen: `npm run lint`, `npm run test:coverage`, `npm run build`, Oberfläche auch in
+  375 px Breite ansehen. `npm run format` formatiert mit Prettier.
+- Cognitive Complexity höchstens 15 je Funktion (`npm run complexity` zeigt die Werte).
+- Oberflächentests laufen in jsdom gegen die echte `index.html` (`src/ui/test-app.ts`).
+- Keine `!`-Assertions: DOM-Elemente über `queryOrFail` (`src/ui/dom.ts`).
+- TypeScript bleibt auf 6, bis `typescript-eslint` TypeScript 7 unterstützt.

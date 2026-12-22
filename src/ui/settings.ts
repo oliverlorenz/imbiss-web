@@ -14,8 +14,9 @@ export interface Settings {
 }
 
 const KEY = 'imbiss.settings';
+
 /** Deutsch bei deutschem Browser, sonst Englisch. */
-export function defaultLanguage(browser: string): LanguageCode {
+function defaultLanguage(browser: string): LanguageCode {
   return browser.toLowerCase().startsWith('de') ? 'de' : 'en';
 }
 
@@ -23,9 +24,13 @@ export function defaultLanguage(browser: string): LanguageCode {
 export function parseSettings(raw: string | null, browser = 'de'): Settings {
   const settings: Settings = { currency: 'DM', language: defaultLanguage(browser) };
   try {
-    const stored = JSON.parse(raw ?? '{}');
-    if (Object.hasOwn(CURRENCIES, stored?.currency)) settings.currency = stored.currency;
-    if (Object.hasOwn(LANGUAGES, stored?.language)) settings.language = stored.language;
+    const stored = JSON.parse(raw ?? '{}') as Partial<Settings> | null;
+    if (stored?.currency && Object.hasOwn(CURRENCIES, stored.currency)) {
+      settings.currency = stored.currency;
+    }
+    if (stored?.language && Object.hasOwn(LANGUAGES, stored.language)) {
+      settings.language = stored.language;
+    }
   } catch {
     // kein gültiges JSON
   }

@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # typescript-eslint erlaubt nur TypeScript <6.1.0.
+      # Entfernen, sobald die peerDependencies TypeScript 7 zulassen.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+    groups:
+      eslint:
+        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', '@vitest/eslint-plugin']
+      vitest:
+        patterns: ['vitest', '@vitest/coverage-v8']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: ci
+      include: scope

@@ -12,7 +12,10 @@ describe('Einstellungen', () => {
     for (const raw of [null, 'kaputt', 'null', '{"currency":"XYZ","language":"toString"}']) {
       expect(parseSettings(raw, 'de-DE')).toEqual({ currency: 'DM', language: 'de' });
     }
-    expect(parseSettings('{"currency":"CHF"}', 'fr-FR')).toEqual({ currency: 'CHF', language: 'en' });
+    expect(parseSettings('{"currency":"CHF"}', 'fr-FR')).toEqual({
+      currency: 'CHF',
+      language: 'en',
+    });
     expect(parseSettings('{"language":"de"}', 'en-US')).toEqual({ currency: 'DM', language: 'de' });
   });
 });

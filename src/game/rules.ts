@@ -13,7 +13,7 @@ export type Rng = () => number;
 export const WARES = data.wares;
 export const WARE_COUNT = WARES.length;
 
-export const CIGARETTES = 4;
+const CIGARETTES = 4;
 
 /** Warengruppe mit den Werten, die ihre Kundschaft bestimmen. */
 export interface GroupDef {
@@ -31,7 +31,9 @@ export interface GroupDef {
 }
 
 /** Die drei Gruppen des Originals, Werte aus `data.json`. */
-export const DEFAULT_GROUPS: readonly GroupDef[] = data.groups.map(({ name: _, ...values }) => values);
+export const DEFAULT_GROUPS: readonly GroupDef[] = data.groups.map(
+  ({ name: _, ...values }) => values,
+);
 
 /** Warengruppe der Originalwaren. */
 const ORIGINAL_GROUPS: readonly string[] = WARES.map((w) => w.group);
@@ -55,10 +57,10 @@ export interface Factor {
   effects: Record<string, number>;
 }
 
-export const START_MONEY = 1000;
-export const MONEY_LIMIT = 1_000_000;
+const START_MONEY = 1000;
+const MONEY_LIMIT = 1_000_000;
 export const MAX_PRICE = 9999;
-export const MAX_QUANTITY = 999;
+const MAX_QUANTITY = 999;
 
 export interface State {
   weeks: number;
@@ -80,7 +82,7 @@ export interface State {
   bought: boolean;
 }
 
-export type Outcome = 'served' | 'last' | 'soldOut';
+type Outcome = 'served' | 'last' | 'soldOut';
 
 export interface Sale {
   ware: number;
@@ -108,9 +110,9 @@ export function between(rng: Rng, a: number, b: number): number {
   return Math.floor(rng() * (b - a)) + a;
 }
 
-const div = (a: number, b: number) => Math.trunc(a / b);
-const at = (list: number[], i: number) => list[i] ?? 0;
-const zeros = (length: number) => new Array<number>(length).fill(0);
+const div = (a: number, b: number): number => Math.trunc(a / b);
+const at = (list: number[], i: number): number => list[i] ?? 0;
+const zeros = (length: number): number[] => new Array<number>(length).fill(0);
 
 export function wholesaleOffer(
   rng: Rng,
@@ -120,7 +122,12 @@ export function wholesaleOffer(
   groups: readonly GroupDef[] = DEFAULT_GROUPS,
 ): number[] {
   const steps: [number, number, number][] = [
-    [5, 20, 45], [10, 30, 50], [15, 40, 60], [20, 40, 70], [30, 50, 90], [35, 80, 100],
+    [5, 20, 45],
+    [10, 30, 50],
+    [15, 40, 60],
+    [20, 40, 70],
+    [30, 50, 90],
+    [35, 80, 100],
   ];
   let lo = 10;
   let hi = 40;
@@ -141,11 +148,12 @@ export function wholesaleOffer(
   // Eigene Produkte folgen der Preisbewegung, die zum Wetterverhalten ihrer Gruppe passt
   const own = extras.map(({ group, basePrice }) => {
     const warmth = Math.sign(groups.find((g) => g.id === group)?.temperature ?? 0);
-    const factor = warmth > 0
-      ? between(rng, lo, hi) / 50
-      : warmth < 0
-        ? (150 - between(rng, lo, hi)) / 100
-        : between(rng, 4, 9) / 6;
+    const factor =
+      warmth > 0
+        ? between(rng, lo, hi) / 50
+        : warmth < 0
+          ? (150 - between(rng, lo, hi)) / 100
+          : between(rng, 4, 9) / 6;
     return Math.max(1, Math.round(basePrice * factor));
   });
   return [ice0, ice1, ice2, cola, cigarettes, sausage, fries, ...own];
@@ -179,14 +187,18 @@ export function newGame(
     stock: zeros(WARE_COUNT + extras.length),
     price: zeros(WARE_COUNT + extras.length),
     offer,
-    factors: factors.map(({ id, probability, effects }) => ({ id, probability, effects: { ...effects } })),
+    factors: factors.map(({ id, probability, effects }) => ({
+      id,
+      probability,
+      effects: { ...effects },
+    })),
     active: rollFactors(rng, factors),
     bought: false,
   };
 }
 
-export const isWeekend = (state: State) => state.day > 4;
-export const canBuy = (state: State) => !state.bought && !isWeekend(state);
+export const isWeekend = (state: State): boolean => state.day > 4;
+export const canBuy = (state: State): boolean => !state.bought && !isWeekend(state);
 
 export function orderCost(state: State, quantities: number[]): number {
   return quantities.reduce((sum, n, i) => sum + n * at(state.offer, i), 0);
@@ -195,9 +207,11 @@ export function orderCost(state: State, quantities: number[]): number {
 /** Einkauf ist einmal pro Werktag möglich. */
 export function buy(state: State, quantities: number[]): State {
   if (!canBuy(state)) throw new Error('Heute ist kein Einkauf möglich');
-  const valid = quantities.length === state.stock.length && quantities.every(
-    (n, i) => Number.isInteger(n) && n >= 0 && n <= MAX_QUANTITY && at(state.stock, i) + n < 1000,
-  );
+  const valid =
+    quantities.length === state.stock.length &&
+    quantities.every(
+      (n, i) => Number.isInteger(n) && n >= 0 && n <= MAX_QUANTITY && at(state.stock, i) + n < 1000,
+    );
   if (!valid) throw new RangeError('Ungültige Menge');
   const cost = orderCost(state, quantities);
   if (cost > state.money) throw new RangeError('Nicht genug Geld');
@@ -227,8 +241,9 @@ interface Demand {
 
 /** Alle Warennummern einer Gruppe: Originale und eigene Produkte. */
 function members(state: State, group: string): number[] {
-  return [...ORIGINAL_GROUPS, ...state.extras.map((e) => e.group)]
-    .flatMap((g, i) => (g === group ? [i] : []));
+  return [...ORIGINAL_GROUPS, ...state.extras.map((e) => e.group)].flatMap((g, i) =>
+    g === group ? [i] : [],
+  );
 }
 
 function groupDemand(state: State, group: string, demand: number): Demand {
@@ -253,9 +268,8 @@ function demand(state: State, group: GroupDef): number {
   // Eigene Produkte bringen Zulauf. Eigene Gruppen haben keine Originalwaren,
   // dort zählt erst das zweite Produkt.
   const own = stocked.filter((i) => i >= WARE_COUNT).length;
-  const extra = own === stocked.length && !DEFAULT_GROUPS.some((g) => g.id === group.id)
-    ? own - 1
-    : own;
+  const extra =
+    own === stocked.length && !DEFAULT_GROUPS.some((g) => g.id === group.id) ? own - 1 : own;
   const bonus = div(base * Math.min(extra, MAX_BONUS_PRODUCTS) * group.bonusPercent, 100);
 
   const maxPrice = Math.max(...wares.map((i) => at(state.price, i)));
@@ -279,12 +293,61 @@ function choose(state: State, g: Demand, haggle: number, rng: Rng): number {
   return at(state.price, pick) > 100 * g.demand ? g.cheapest : pick;
 }
 
+interface Customers {
+  cold: Demand;
+  hot: Demand;
+  smoke: Demand;
+  /** Eigene Gruppen */
+  custom: Demand[];
+}
+
+/** Das Los entscheidet, aus welcher Gruppe der nächste Kunde kommt. */
+function drawGroup({ cold, hot, smoke, custom }: Customers, kind: number): Demand | undefined {
+  if (kind < CIGARETTES) return cold;
+  if (kind === CIGARETTES) return smoke;
+  return kind <= 6 ? hot : custom[kind - 7];
+}
+
+/** Ware des nächsten Kunden; `undefined`, wenn aus der gelosten Gruppe keiner mehr kommt. */
+function nextWare(
+  state: State,
+  customers: Customers,
+  kind: number,
+  haggle: number,
+  rng: Rng,
+): number | undefined {
+  const group = drawGroup(customers, kind);
+  if (!group || group.demand <= 0) return undefined;
+  group.demand--;
+  // Außer bei Eis, Cola und Essen wird ohne Auswahl nicht gewürfelt, wie im Original
+  const chooses = group === customers.cold || group === customers.hot || group.inStock.length > 1;
+  return chooses ? choose(state, group, haggle, rng) : group.cheapest;
+}
+
+/** Bei zu wenig Vorrat bekommt der Kunde nur ein Stück, bei leerem Lager keins. */
+function serve(ware: number, wanted: number, left: number): Sale {
+  if (left === 0) return { ware, wanted, sold: 0, outcome: 'soldOut' };
+  if (wanted > left) return { ware, wanted, sold: 1, outcome: 'last' };
+  return { ware, wanted, sold: wanted, outcome: 'served' };
+}
+
 /** Simuliert den Verkaufstag und rückt auf den nächsten Tag vor. */
 export function sellDay(state: State, rng: Rng): { state: State; report: DayReport } {
-  const groups = state.groups.map((g) => ({ id: g.id, ...groupDemand(state, g.id, demand(state, g)) }));
-  const byId = (id: string) => groups.find((g) => g.id === id)!;
-  const [cold, hot, smoke] = [byId('cold'), byId('hot'), byId('smoke')];
-  const custom = groups.filter((g) => !DEFAULT_GROUPS.some((d) => d.id === g.id));
+  const groups = state.groups.map((g) => ({
+    id: g.id,
+    ...groupDemand(state, g.id, demand(state, g)),
+  }));
+  const byId = (id: string): (typeof groups)[number] => {
+    const group = groups.find((g) => g.id === id);
+    if (!group) throw new Error(`Warengruppe fehlt: ${id}`);
+    return group;
+  };
+  const queue: Customers = {
+    cold: byId('cold'),
+    hot: byId('hot'),
+    smoke: byId('smoke'),
+    custom: groups.filter((g) => !DEFAULT_GROUPS.some((d) => d.id === g.id)),
+  };
   const customers = groups.reduce((sum, g) => sum + g.demand, 0);
 
   const stock = [...state.stock];
@@ -297,43 +360,16 @@ export function sellDay(state: State, rng: Rng): { state: State; report: DayRepo
     const haggle = between(rng, 1, 10);
     const amount = between(rng, 1, 3);
     // Jede eigene Gruppe bekommt ein weiteres Los neben den sieben des Originals
-    const kind = between(rng, 1, 8 + custom.length) - 1;
-    let ware: number | undefined;
-
-    if (kind <= 3 && cold.demand > 0) {
-      cold.demand--;
-      ware = choose(state, cold, haggle, rng);
-    } else if (kind === CIGARETTES && smoke.demand > 0) {
-      smoke.demand--;
-      // Ohne Auswahl wird nicht gewürfelt, wie im Original
-      ware = smoke.inStock.length > 1 ? choose(state, smoke, haggle, rng) : smoke.cheapest;
-    } else if (kind >= 5 && kind <= 6 && hot.demand > 0) {
-      hot.demand--;
-      ware = choose(state, hot, haggle, rng);
-    } else if (kind >= 7) {
-      const g = custom[kind - 7]!;
-      if (g.demand > 0) {
-        g.demand--;
-        ware = g.inStock.length > 1 ? choose(state, g, haggle, rng) : g.cheapest;
-      }
-    }
+    const kind = between(rng, 1, 8 + queue.custom.length) - 1;
+    const ware = nextWare(state, queue, kind, haggle, rng);
     if (ware === undefined) continue;
 
-    const left = at(stock, ware);
-    let count = amount;
-    let outcome: Outcome = 'served';
-    if (left === 0) {
-      count = 0;
-      outcome = 'soldOut';
-    } else if (amount > left) {
-      count = 1;
-      outcome = 'last';
-    }
-    wanted[ware] = at(wanted, ware) + amount;
-    sold[ware] = at(sold, ware) + count;
-    stock[ware] = left - count;
-    money += at(state.price, ware) * count;
-    sales.push({ ware, wanted: amount, sold: count, outcome });
+    const sale = serve(ware, amount, at(stock, ware));
+    wanted[ware] = at(wanted, ware) + sale.wanted;
+    sold[ware] = at(sold, ware) + sale.sold;
+    stock[ware] = at(stock, ware) - sale.sold;
+    money += at(state.price, ware) * sale.sold;
+    sales.push(sale);
   }
 
   const report: DayReport = {
@@ -365,15 +401,19 @@ export function isOver(state: State): boolean {
   return (state.week === state.weeks && state.day === 0) || state.money >= MONEY_LIMIT;
 }
 
-export type Rating =
-  | 'emigrate' | 'cans' | 'single' | 'afloat' | 'microwave' | 'hawaii' | 'porsche';
+export type Rating = 'emigrate' | 'cans' | 'single' | 'afloat' | 'microwave' | 'hawaii' | 'porsche';
 
 /** Bewertung am Ende. Ab 5000 pro Woche gibt das Original keinen Spruch mehr aus. */
 export function verdict(state: State): { perWeek: number; rating?: Rating; overflow: boolean } {
   const perWeek = state.money / state.weeks / 100;
   const ratings: [number, Rating][] = [
-    [10, 'emigrate'], [50, 'cans'], [100, 'single'], [500, 'afloat'],
-    [750, 'microwave'], [900, 'hawaii'], [5000, 'porsche'],
+    [10, 'emigrate'],
+    [50, 'cans'],
+    [100, 'single'],
+    [500, 'afloat'],
+    [750, 'microwave'],
+    [900, 'hawaii'],
+    [5000, 'porsche'],
   ];
   const rating = ratings.find(([below]) => perWeek < below)?.[1];
   return { perWeek, rating, overflow: state.money >= MONEY_LIMIT };

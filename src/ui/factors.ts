@@ -2,8 +2,8 @@
 import type { Factor } from '../game/rules';
 
 export const MAX_FACTORS = 8;
-export const MIN_EFFECT = -100;
-export const MAX_EFFECT = 200;
+const MIN_EFFECT = -100;
+const MAX_EFFECT = 200;
 const MAX_NAME = 20;
 
 export interface CatalogFactor extends Factor {
@@ -12,7 +12,7 @@ export interface CatalogFactor extends Factor {
 }
 
 const KEY = 'imbiss.factors';
-const isInt = (value: number, min: number, max: number) =>
+const isInt = (value: number, min: number, max: number): boolean =>
   Number.isInteger(value) && value >= min && value <= max;
 
 /** Liefert den Faktor nur, wenn alle Werte brauchbar sind. Leere Wirkung heißt 0. */

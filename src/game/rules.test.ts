@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_GROUPS,
-  type Rng, type State, between, buy, isOver, newGame, sellDay, setPrice, verdict,
+import {
+  DEFAULT_GROUPS,
+  type Rng,
+  type State,
+  between,
+  buy,
+  isOver,
+  newGame,
+  sellDay,
+  setPrice,
+  verdict,
   wholesaleOffer,
 } from './rules';
 
@@ -101,9 +110,15 @@ describe('Verkaufstag', () => {
 });
 
 describe('Eigene Produkte', () => {
-  const extras = [{ group: 'cold', basePrice: 60 }, { group: 'smoke', basePrice: 200 }] as const;
+  const extras = [
+    { group: 'cold', basePrice: 60 },
+    { group: 'smoke', basePrice: 200 },
+  ] as const;
   const own = (stock: number[], price: number[]): State => ({
-    ...newGame(2, seeded(1), [...extras]), temperature: 20, stock, price,
+    ...newGame(2, seeded(1), [...extras]),
+    temperature: 20,
+    stock,
+    price,
   });
   const price = [80, 80, 80, 90, 300, 200, 200, 85, 250];
 
@@ -147,7 +162,13 @@ describe('Eigene Produkte', () => {
 
 describe('Warengruppen', () => {
   const sweets = {
-    id: 'g1', weekday: 15, saturday: 20, sunday: 25, priceDivisor: 15, temperature: 0, bonusPercent: 10,
+    id: 'g1',
+    weekday: 15,
+    saturday: 20,
+    sunday: 25,
+    priceDivisor: 15,
+    temperature: 0,
+    bonusPercent: 10,
   };
   const groups = [...DEFAULT_GROUPS, sweets];
   const only = (n: number, price = 100): State => {
@@ -206,7 +227,10 @@ describe('Einflussfaktoren', () => {
 
   it('werden je Tag nach ihrer Wahrscheinlichkeit gewürfelt', () => {
     const always = { ...rain, probability: 100 };
-    let s = newGame(2, seeded(1), [], DEFAULT_GROUPS, [always, { ...rain, id: 'x', probability: 0 }]);
+    let s = newGame(2, seeded(1), [], DEFAULT_GROUPS, [
+      always,
+      { ...rain, id: 'x', probability: 0 },
+    ]);
     for (let day = 0; day < 5; day++) {
       expect(s.active).toEqual(['rain']);
       s = sellDay(s, seeded(day)).state;
@@ -215,7 +239,10 @@ describe('Einflussfaktoren', () => {
 
   it('können die Kundschaft nicht unter null drücken', () => {
     const s = stocked(['rain']);
-    s.factors = [{ ...rain, effects: { cold: -100, hot: -100 } }, { ...rain, effects: { cold: -100 } }];
+    s.factors = [
+      { ...rain, effects: { cold: -100, hot: -100 } },
+      { ...rain, effects: { cold: -100 } },
+    ];
     expect(sellDay(s, seeded(2)).report.customers).toBe(0);
   });
 });
@@ -231,6 +258,9 @@ describe('Spielende', () => {
     expect(verdict(state({ money: 1000 }))).toMatchObject({ perWeek: 5 });
     expect(verdict(state({ money: 1000 })).rating).toBe('emigrate');
     expect(verdict(state({ money: 2000 })).rating).toBe('cans');
-    expect(verdict(state({ money: 1_000_000 }))).toMatchObject({ rating: undefined, overflow: true });
+    expect(verdict(state({ money: 1_000_000 }))).toMatchObject({
+      rating: undefined,
+      overflow: true,
+    });
   });
 });

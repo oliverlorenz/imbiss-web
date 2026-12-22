@@ -13,9 +13,15 @@ describe('Stammdaten', () => {
   });
 
   it('halten die Reihenfolge des Originals ein', () => {
-    expect(data.wares.map((w) => w.group)).toEqual(
-      ['cold', 'cold', 'cold', 'cold', 'smoke', 'hot', 'hot'],
-    );
+    expect(data.wares.map((w) => w.group)).toEqual([
+      'cold',
+      'cold',
+      'cold',
+      'cold',
+      'smoke',
+      'hot',
+      'hot',
+    ]);
     expect(data.groups.map((g) => g.id)).toEqual(['cold', 'hot', 'smoke']);
   });
 

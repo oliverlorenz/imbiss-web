@@ -3,13 +3,14 @@ import text1 from '../../assets/chef_text1.txt?raw';
 import text2 from '../../assets/chef_text2.txt?raw';
 
 import textEn from './chef_text_en.txt?raw';
+import { queryOrFail } from './dom';
 import type { LanguageCode } from './i18n';
 
-const overlay = document.querySelector<HTMLElement>('#boss')!;
-const output = overlay.querySelector('pre')!;
+const overlay = queryOrFail('#boss');
+const output = queryOrFail('pre', overlay);
 let timer: number | undefined;
 
-export function toggleBoss(language: LanguageCode, show = overlay.hidden): void {
+export function toggleBoss(language: LanguageCode, show = overlay.hidden !== false): void {
   window.clearInterval(timer);
   overlay.hidden = !show;
   if (!show) return;
