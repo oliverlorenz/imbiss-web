@@ -2,7 +2,7 @@ import shopImage from '../../assets/einkauf.png';
 import coldImage from '../../assets/verkauf_kalt.png';
 import warmImage from '../../assets/verkauf_warm.png';
 import {
-  type DayReport, type Sale, type State, MAX_PRICE, GROUPS, WARE_COUNT, buy, canBuy, isOver,
+  type DayReport, type Sale, type State, MAX_PRICE, DEFAULT_GROUPS, WARE_COUNT, WARES, buy, canBuy, isOver,
   isWeekend, newGame, orderCost, sellDay, setPrice, verdict,
 } from '../game/rules';
 import { toggleBoss } from './boss';
@@ -13,15 +13,22 @@ import {
 import {
   type CustomProduct, MAX_PRODUCTS, escapeHtml, loadProducts, saveProducts, toProduct,
 } from './products';
+import {
+  type CatalogGroup, MAX_CUSTOM_GROUPS, isBuiltin, loadGroups, saveGroups, toGroup,
+} from './groups';
+import { type CatalogFactor, MAX_FACTORS, loadFactors, saveFactors, toFactor } from './factors';
+import data from '../game/data.json';
 import './style.css';
 
 const app = document.querySelector<HTMLElement>('#app')!;
-const ICONS = ['🍫', '🍦', '🍓', '🥤', '🚬', '🌭', '🍟'];
 const rng = Math.random;
 
 /** Katalog für das nächste Spiel; `playing` ist der Stand beim Start des laufenden. */
-let products = loadProducts();
+let groups = loadGroups();
+let products = loadProducts(groups);
 let playing: CustomProduct[] = [];
+let factors = loadFactors();
+let playingFactors: CatalogFactor[] = [];
 
 const emptyOrder = () => new Array<number>(WARE_COUNT + playing.length).fill(0);
 
@@ -37,12 +44,20 @@ const money = (hundredths: number) => formatMoney(hundredths, settings);
 const t = () => LANGUAGES[settings.language];
 const coin = () => t().currencies[settings.currency].coin;
 
+/** Hinweis auf die Faktoren eines Tages. */
+function todayLine(active: string[]): string {
+  const names = playingFactors
+    .filter((f) => active.includes(f.id))
+    .map((f) => `${escapeHtml(f.icon)} ${escapeHtml(f.name)}`);
+  return names.length ? `<p class="today">${t().today}: ${names.join(' · ')}</p>` : '';
+}
+
 /** Name und Icon einer Ware, HTML-sicher. */
 function ware(i: number): { name: string; icon: string } {
   const own = playing[i - WARE_COUNT];
   return own
     ? { name: escapeHtml(own.name), icon: escapeHtml(own.icon) }
-    : { name: t().wares[i]!, icon: ICONS[i]! };
+    : { name: WARES[i]!.name[settings.language], icon: WARES[i]!.icon };
 }
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 
@@ -108,6 +123,7 @@ function dayScreen(): void {
 
   show(`
     ${stats(s)}
+    ${todayLine(s.active)}
     <section class="panel">
       <ul class="wares">${rows}</ul>
       <div class="actions">
@@ -174,6 +190,7 @@ function reportScreen(report: DayReport): void {
   show(`
     <section class="panel">
       <h2>${t().report}</h2>
+      ${todayLine(report.active)}
       <div class="scroll"><table>
         <thead><tr><th>${t().ware}</th><th>${t().stock}</th><th>${t().wanted}</th><th>${t().sold}</th><th>${t().revenue}</th></tr></thead>
         <tbody>${rows}</tbody>
@@ -204,7 +221,8 @@ function endScreen(): void {
 const actions: Record<string, () => void> = {
   start: () => {
     playing = [...products];
-    state = newGame(Number(app.querySelector<HTMLInputElement>('#weeks')!.value), rng, playing);
+    playingFactors = [...factors];
+    state = newGame(Number(app.querySelector<HTMLInputElement>('#weeks')!.value), rng, playing, groups, playingFactors);
     order = emptyOrder();
     dayScreen();
   },
@@ -266,6 +284,7 @@ function applySettings(): void {
     ) as Record<string, string>),
     helpIntro: texts.helpIntro(CURRENCIES[settings.currency]),
     helpPrices: texts.helpPrices(coins),
+    priceStep: texts.priceStep(coin()),
     productPrice: texts.productPrice(coin()),
   };
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
@@ -281,6 +300,8 @@ function applySettings(): void {
   currencySelect.value = settings.currency;
   languageSelect.value = settings.language;
   productError.textContent = '';
+  renderGroups(groupPick.value || (groupPick.length ? NEW_GROUP : DEFAULT_GROUPS[0]!.id));
+  renderFactors(factorPick.length ? factorPick.value : (factors[0]?.id ?? NEW_FACTOR));
   renderProducts();
 }
 
@@ -292,17 +313,177 @@ const productForm = document.querySelector<HTMLFormElement>('#product-form')!;
 const productList = document.querySelector<HTMLUListElement>('#product-list')!;
 const productError = document.querySelector<HTMLElement>('#product-error')!;
 const groupSelect = productForm.elements.namedItem('group') as HTMLSelectElement;
+const groupForm = document.querySelector<HTMLFormElement>('#group-form')!;
+const groupPick = document.querySelector<HTMLSelectElement>('#group-pick')!;
+const groupError = document.querySelector<HTMLElement>('#group-error')!;
+const NEW_GROUP = '';
+
+const groupName = (g: CatalogGroup) =>
+  g.name ?? data.groups.find((d) => d.id === g.id)?.name[settings.language] ?? g.id;
+const groupInput = (name: string) => groupForm.elements.namedItem(name) as HTMLInputElement;
+
+/** Füllt das Formular mit der gewählten Gruppe oder mit Vorschlägen für eine neue. */
+function fillGroupForm(): void {
+  const group = groups.find((g) => g.id === groupPick.value);
+  const values = group ?? { ...DEFAULT_GROUPS[2]!, name: '' };
+  const direction = Math.sign(values.temperature);
+  groupInput('name').value = group ? groupName(group) : '';
+  groupInput('name').disabled = !!group && isBuiltin(group.id);
+  for (const key of ['weekday', 'saturday', 'sunday', 'priceDivisor', 'bonusPercent'] as const) {
+    groupInput(key).value = String(values[key]);
+  }
+  (groupForm.elements.namedItem('direction') as HTMLSelectElement).value = String(direction);
+  groupInput('degrees').value = String(Math.abs(values.temperature) || 4);
+  groupInput('degrees').disabled = !direction;
+  groupForm.querySelector<HTMLElement>('[data-reset]')!.hidden = !group || !isBuiltin(group.id);
+  groupForm.querySelector<HTMLElement>('[data-delete]')!.hidden = !group || isBuiltin(group.id);
+  groupError.textContent = '';
+}
+
+function renderGroups(selected = groupPick.value): void {
+  groupPick.replaceChildren(
+    ...groups.map((g) => new Option(groupName(g), g.id)),
+    new Option(t().newGroup, NEW_GROUP),
+  );
+  groupPick.value = selected;
+  const direction = groupForm.elements.namedItem('direction') as HTMLSelectElement;
+  direction.replaceChildren(...Object.entries(t().weather).map(([v, label]) => new Option(label, v)));
+  fillGroupForm();
+}
+
+const factorForm = document.querySelector<HTMLFormElement>('#factor-form')!;
+const factorPick = document.querySelector<HTMLSelectElement>('#factor-pick')!;
+const factorError = document.querySelector<HTMLElement>('#factor-error')!;
+const factorEffects = document.querySelector<HTMLElement>('#factor-effects')!;
+const NEW_FACTOR = '';
+const factorInput = (name: string) => factorForm.elements.namedItem(name) as HTMLInputElement;
+
+function fillFactorForm(): void {
+  const factor = factors.find((f) => f.id === factorPick.value);
+  factorInput('name').value = factor?.name ?? '';
+  factorInput('icon').value = factor?.icon ?? '';
+  factorInput('probability').value = String(factor?.probability ?? 20);
+  factorEffects.innerHTML = groups.map((g) => `
+    <label class="field">${escapeHtml(groupName(g))}
+      <input type="number" data-effect="${escapeHtml(g.id)}" value="${factor?.effects[g.id] ?? 0}" /></label>`)
+    .join('');
+  factorForm.querySelector<HTMLElement>('[data-delete]')!.hidden = !factor;
+  factorError.textContent = '';
+}
+
+function renderFactors(selected = factorPick.value): void {
+  factorPick.replaceChildren(
+    ...factors.map((f) => new Option(`${f.icon} ${f.name}`, f.id)),
+    new Option(t().newFactor, NEW_FACTOR),
+  );
+  factorPick.value = factors.some((f) => f.id === selected) ? selected : NEW_FACTOR;
+  fillFactorForm();
+}
+
+function updateFactors(next: CatalogFactor[], selected: string): void {
+  factors = next;
+  saveFactors(factors);
+  renderFactors(selected);
+}
+
+factorPick.addEventListener('change', fillFactorForm);
+
+factorForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const existing = factors.find((f) => f.id === factorPick.value);
+  if (!existing && factors.length >= MAX_FACTORS) {
+    factorError.textContent = t().tooManyFactors;
+    return;
+  }
+  const id = existing?.id ?? `f${Date.now().toString(36)}`;
+  const inputs = [...factorEffects.querySelectorAll<HTMLInputElement>('[data-effect]')];
+  // Bei ungültiger Eingabe liefert ein Zahlenfeld einen leeren Wert: nicht als 0 werten
+  const factor = inputs.some((input) => input.validity.badInput) ? undefined : toFactor({
+    id,
+    name: factorInput('name').value,
+    icon: factorInput('icon').value,
+    probability: factorInput('probability').value,
+    effects: Object.fromEntries(inputs.map((input) => [input.dataset.effect!, input.value])),
+  });
+  if (!factor) {
+    factorError.textContent = t().invalidFactor;
+    return;
+  }
+  updateFactors(existing ? factors.map((f) => (f.id === id ? factor : f)) : [...factors, factor], id);
+  factorError.textContent = t().groupSaved;
+});
+
+factorForm.querySelector('[data-delete]')!.addEventListener('click', () => {
+  updateFactors(factors.filter((f) => f.id !== factorPick.value), NEW_FACTOR);
+});
+
+function updateGroups(next: CatalogGroup[], selected: string): void {
+  groups = next;
+  saveGroups(groups);
+  renderGroups(selected);
+  renderFactors();
+  renderProducts();
+}
+
+groupPick.addEventListener('change', fillGroupForm);
+groupForm.addEventListener('change', (event) => {
+  const target = event.target as HTMLSelectElement;
+  if (target.name === 'direction') groupInput('degrees').disabled = target.value === '0';
+});
+
+groupForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const existing = groups.find((g) => g.id === groupPick.value);
+  if (!existing && groups.length >= DEFAULT_GROUPS.length + MAX_CUSTOM_GROUPS) {
+    groupError.textContent = t().tooManyGroups;
+    return;
+  }
+  const direction = Number((groupForm.elements.namedItem('direction') as HTMLSelectElement).value);
+  const degrees = Number(groupInput('degrees').value);
+  if (direction && !(degrees >= 1)) {
+    groupError.textContent = t().invalidGroup;
+    return;
+  }
+  const id = existing?.id ?? `g${Date.now().toString(36)}`;
+  const group = toGroup({
+    id,
+    name: groupInput('name').value,
+    temperature: direction * degrees,
+    ...Object.fromEntries(['weekday', 'saturday', 'sunday', 'priceDivisor', 'bonusPercent']
+      .map((key) => [key, groupInput(key).value])),
+  });
+  if (!group) {
+    groupError.textContent = t().invalidGroup;
+    return;
+  }
+  updateGroups(existing ? groups.map((g) => (g.id === id ? group : g)) : [...groups, group], id);
+  groupError.textContent = t().groupSaved;
+});
+
+groupForm.addEventListener('click', (event) => {
+  const button = (event.target as Element).closest<HTMLElement>('[data-reset], [data-delete]');
+  if (!button) return;
+  const id = groupPick.value;
+  if (button.hasAttribute('data-reset')) {
+    const original = DEFAULT_GROUPS.find((g) => g.id === id)!;
+    updateGroups(groups.map((g) => (g.id === id ? { ...original } : g)), id);
+  } else if (products.some((p) => p.group === id)) {
+    groupError.textContent = t().groupInUse;
+  } else {
+    updateGroups(groups.filter((g) => g.id !== id), DEFAULT_GROUPS[0]!.id);
+  }
+});
 
 function renderProducts(): void {
   const texts = t();
   productList.innerHTML = products.map((p, i) => `
     <li><span>${escapeHtml(p.icon)} ${escapeHtml(p.name)}
-        <small>${texts.groups[p.group]} · ${p.basePrice} ${coin()}</small></span>
+        <small>${escapeHtml(groupName(groups.find((g) => g.id === p.group)!))} · ${p.basePrice} ${coin()}</small></span>
       <button type="button" class="ghost" data-remove="${i}"
         aria-label="${texts.removeProduct(escapeHtml(p.name))}">✕</button></li>`).join('');
   const selected = groupSelect.value;
-  groupSelect.replaceChildren(...GROUPS.map((g) => new Option(texts.groups[g], g)));
-  groupSelect.value = selected || GROUPS[0]!;
+  groupSelect.replaceChildren(...groups.map((g) => new Option(groupName(g), g.id)));
+  groupSelect.value = groups.some((g) => g.id === selected) ? selected : DEFAULT_GROUPS[0]!.id;
 }
 
 function updateProducts(next: CustomProduct[]): void {
@@ -318,7 +499,7 @@ productForm.addEventListener('submit', (event) => {
     productError.textContent = t().tooManyProducts;
     return;
   }
-  const product = toProduct(Object.fromEntries(new FormData(productForm)));
+  const product = toProduct(Object.fromEntries(new FormData(productForm)), groups);
   if (!product) {
     productError.textContent = t().invalidProduct;
     return;

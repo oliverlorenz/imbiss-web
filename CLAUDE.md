@@ -10,8 +10,12 @@ Framework). Sprache in Code, Doku und Commits: Deutsch.
   mit Test.
 - Sichtbare Texte stehen nur in `src/ui/i18n.ts`, für jede Sprache vollständig.
   `rules.ts` liefert Schlüssel statt Text.
-- Eigene Produkte sind eine **bewusste Abweichung** vom Original. Ohne sie müssen die
+- Einflussfaktoren würfeln nur, wenn welche angelegt sind.
+- Eigene Produkte und Warengruppen sind eine **bewusste Abweichung** vom Original. Ohne
+  sie und mit `DEFAULT_GROUPS` müssen die
   Regeln exakt dem Original entsprechen (auch die Reihenfolge der Zufallszahlen).
 - Produktnamen und -symbole sind Nutzereingaben: vor `innerHTML` durch `escapeHtml`.
+- Stammdaten (Originalwaren und -gruppen mit Namen, Symbolen, Werten) stehen in
+  `src/game/data.json`. Die Reihenfolge der Waren ist fest, ein Test sichert die Daten ab.
 - `src/ui/` rendert die Bildschirme, `assets/` stammt aus der Original-EXE.
 - Prüfen: `npm test`, `npm run build`, Oberfläche auch in 375 px Breite ansehen.

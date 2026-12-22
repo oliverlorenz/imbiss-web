@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
+import { DEFAULT_GROUPS,
   type Rng, type State, between, buy, isOver, newGame, sellDay, setPrice, verdict,
   wholesaleOffer,
 } from './rules';
@@ -142,6 +142,81 @@ describe('Eigene Produkte', () => {
   it('lassen sich einkaufen', () => {
     const s = newGame(2, seeded(1), [...extras]);
     expect(buy(s, [0, 0, 0, 0, 0, 0, 0, 2, 0]).stock[7]).toBe(2);
+  });
+});
+
+describe('Warengruppen', () => {
+  const sweets = {
+    id: 'g1', weekday: 15, saturday: 20, sunday: 25, priceDivisor: 15, temperature: 0, bonusPercent: 10,
+  };
+  const groups = [...DEFAULT_GROUPS, sweets];
+  const only = (n: number, price = 100): State => {
+    const own = Array.from({ length: n }, () => ({ group: 'g1', basePrice: 60 }));
+    const s = newGame(2, seeded(1), own, groups);
+    return {
+      ...s,
+      temperature: 20,
+      stock: s.stock.map((_, i) => (i >= 7 ? 500 : 0)),
+      price: s.stock.map((_, i) => (i >= 7 ? price : 0)),
+    };
+  };
+
+  it('bringen als eigene Gruppe ihre Grundkundschaft, ab dem zweiten Produkt mit Zuschlag', () => {
+    const customers = (n: number) => sellDay(only(n), seeded(2)).report.customers;
+    expect([customers(1), customers(2), customers(5)]).toEqual([9, 10, 13]);
+  });
+
+  it('richten sich nach Wochentag, Preis und Wetter', () => {
+    const customers = (s: State) => sellDay(s, seeded(2)).report.customers;
+    expect(customers({ ...only(1), day: 6 })).toBe(19);
+    expect(customers(only(1, 30))).toBe(13);
+    const warm = only(1);
+    warm.groups[3] = { ...sweets, temperature: 5 };
+    expect(customers(warm)).toBe(13);
+  });
+
+  it('werden tatsächlich bedient', () => {
+    const { report } = sellDay(only(2), seeded(3));
+    expect(report.served).toBe(report.customers);
+  });
+
+  it('lassen sich auch bei den Originalgruppen ändern', () => {
+    const changed = DEFAULT_GROUPS.map((g) => (g.id === 'smoke' ? { ...g, weekday: 40 } : g));
+    const s = newGame(2, seeded(1), [], changed);
+    const stocked = { ...s, stock: [0, 0, 0, 0, 500, 0, 0], price: [0, 0, 0, 0, 300, 0, 0] };
+    expect(sellDay(stocked, seeded(2)).report.customers).toBe(37);
+  });
+});
+
+describe('Einflussfaktoren', () => {
+  const rain = { id: 'rain', probability: 50, effects: { cold: -50, hot: 20 } };
+  const stocked = (active: string[]): State => ({
+    ...newGame(2, seeded(1), [], DEFAULT_GROUPS, [rain]),
+    active,
+    temperature: 0,
+    stock: [500, 0, 0, 0, 0, 500, 0],
+    price: [100, 0, 0, 0, 0, 100, 0],
+  });
+
+  it('wirken nur, wenn sie heute aktiv sind', () => {
+    const customers = (active: string[]) => sellDay(stocked(active), seeded(2)).report.customers;
+    expect(customers([])).toBe(10 + 25);
+    expect(customers(['rain'])).toBe(5 + 30);
+  });
+
+  it('werden je Tag nach ihrer Wahrscheinlichkeit gewürfelt', () => {
+    const always = { ...rain, probability: 100 };
+    let s = newGame(2, seeded(1), [], DEFAULT_GROUPS, [always, { ...rain, id: 'x', probability: 0 }]);
+    for (let day = 0; day < 5; day++) {
+      expect(s.active).toEqual(['rain']);
+      s = sellDay(s, seeded(day)).state;
+    }
+  });
+
+  it('können die Kundschaft nicht unter null drücken', () => {
+    const s = stocked(['rain']);
+    s.factors = [{ ...rain, effects: { cold: -100, hot: -100 } }, { ...rain, effects: { cold: -100 } }];
+    expect(sellDay(s, seeded(2)).report.customers).toBe(0);
   });
 });
 

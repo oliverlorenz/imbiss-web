@@ -34,6 +34,41 @@
       <label class="field"><span data-i18n="currency"></span><select id="currency"></select></label>
       <p class="muted" data-i18n="currencyNote"></p>
 
+      <h3 data-i18n="groupsTitle"></h3>
+      <p class="muted" data-i18n="groupsNote"></p>
+      <label class="field"><span data-i18n="editGroup"></span><select id="group-pick"></select></label>
+      <form id="group-form" novalidate>
+        <label class="field"><span data-i18n="productName"></span><input name="name" maxlength="20" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="weekdayCustomers"></span><input name="weekday" type="number" inputmode="numeric" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="saturdayCustomers"></span><input name="saturday" type="number" inputmode="numeric" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="sundayCustomers"></span><input name="sunday" type="number" inputmode="numeric" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="priceStep"></span><input name="priceDivisor" type="number" inputmode="numeric" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="weatherLabel"></span><select name="direction"></select></label>
+        <label class="field"><span data-i18n="degreesStep"></span><input name="degrees" type="number" inputmode="numeric" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="bonusLabel"></span><input name="bonusPercent" type="number" inputmode="numeric" autocomplete="off" /></label>
+        <p id="group-error" role="status"></p>
+        <div class="buttons">
+          <button class="secondary" data-i18n="saveGroup"></button>
+          <button type="button" class="ghost" data-reset data-i18n="resetGroup"></button>
+          <button type="button" class="ghost" data-delete data-i18n="deleteGroup"></button>
+        </div>
+      </form>
+
+      <h3 data-i18n="factorsTitle"></h3>
+      <p class="muted" data-i18n="factorsNote"></p>
+      <label class="field"><span data-i18n="editFactor"></span><select id="factor-pick"></select></label>
+      <form id="factor-form" novalidate>
+        <label class="field"><span data-i18n="productName"></span><input name="name" maxlength="20" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="productIcon"></span><input name="icon" maxlength="8" placeholder="🌧️" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="probabilityLabel"></span><input name="probability" type="number" inputmode="numeric" autocomplete="off" /></label>
+        <fieldset><legend data-i18n="effectsLabel"></legend><div id="factor-effects"></div></fieldset>
+        <p id="factor-error" role="status"></p>
+        <div class="buttons">
+          <button class="secondary" data-i18n="saveFactor"></button>
+          <button type="button" class="ghost" data-delete data-i18n="deleteGroup"></button>
+        </div>
+      </form>
+
       <h3 data-i18n="products"></h3>
       <p class="muted" data-i18n="productsNote"></p>
       <ul id="product-list"></ul>

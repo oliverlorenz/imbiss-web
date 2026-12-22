@@ -31,11 +31,22 @@ Unter „Einstellungen“ lassen sich Sprache (Deutsch, Englisch) und Währung w
 Währung ändert nur die Anzeige, ohne Wechselkurs. Ohne eigene Wahl richtet sich die
 Sprache nach dem Browser.
 
+**Warengruppen** lassen sich ebenfalls einstellen: Kundschaft je Wochentag, Preis- und
+Wetterempfindlichkeit und der Zuschlag je zusätzlichem Produkt. Die drei Originalgruppen
+können geändert und zurückgesetzt werden, bis zu fünf eigene kommen hinzu.
+
+Außerdem gibt es eigene **Einflussfaktoren** (bis zu acht), etwa Regen oder Ferien: mit
+Wahrscheinlichkeit pro Tag und prozentualer Wirkung je Warengruppe. Ob ein Faktor heute
+wirkt, steht vor dem Einkauf auf dem Tagesbildschirm.
+
 Dort lassen sich auch bis zu zehn **eigene Produkte** anlegen (Name, Symbol, Warengruppe,
 üblicher Einkaufspreis). Sie gelten ab dem nächsten neuen Spiel und werden nur im eigenen
-Browser gespeichert. Jedes vorrätige eigene Produkt bringt 10 % mehr Kundschaft in seiner
-Gruppe, höchstens 30 %. Mit den sieben Originalwaren spielt es sich
+Browser gespeichert. Jedes vorrätige eigene Produkt bringt mehr Kundschaft in seiner
+Gruppe (Vorgabe 10 %, gezählt werden höchstens drei). Mit den sieben Originalwaren spielt es sich
 unverändert.
+
+Die Stammdaten (Waren, Warengruppen und ihre Werte) stehen in
+[`src/game/data.json`](src/game/data.json).
 
 ## Verhältnis zum Original
 

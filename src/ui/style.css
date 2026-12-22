@@ -59,6 +59,11 @@ th:first-child { text-align: left; }
 #product-form { margin-bottom: 1.25rem; }
 #product-list { list-style: none; padding: 0; }
 #product-list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .3rem 0; border-bottom: 1px solid #34349a; overflow-wrap: anywhere; }
+#group-form, #factor-form { margin-bottom: 1.25rem; }
+fieldset { border: 1px solid #34349a; border-radius: .4rem; margin: 0 0 .75rem; }
+.today { text-align: center; color: var(--accent); font-weight: 700; }
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.buttons [hidden] { display: none; }
 select {
   font: inherit; display: block; width: 100%; margin-top: .4rem; padding: .5rem;
   border-radius: .4rem; border: 1px solid #5555b0; background: var(--bg); color: var(--text);
