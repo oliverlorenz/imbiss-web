@@ -7,7 +7,7 @@ und Touch.
 **[▶ Im Browser spielen](https://oliverlorenz.github.io/imbiss-web/)**
 
 | Einkaufen | Verkaufen |
-|:---:|:---:|
+| :---: | :---: |
 | ![Einkauf](docs/einkauf.png) | ![Verkaufstag](docs/verkauf.png) |
 
 ## Starten
@@ -17,7 +17,10 @@ Benötigt Node.js (getestet mit Version 24).
 ```sh
 npm install
 npm run dev     # Entwicklungsserver
-npm test        # Tests der Spielregeln
+npm test        # Tests
+npm run lint    # ESLint, Prettier, Typen, knip, Markdown
+npm run complexity # Cognitive Complexity je Funktion
+npm run format  # Code mit Prettier formatieren
 npm run build   # statische Seite in dist/
 ```
 

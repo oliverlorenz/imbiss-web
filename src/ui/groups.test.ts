@@ -3,8 +3,14 @@ import { DEFAULT_GROUPS } from '../game/rules';
 import { MAX_CUSTOM_GROUPS, parseGroups, toGroup } from './groups';
 
 const sweets = {
-  id: 'g1', name: ' Süßes ', weekday: 15, saturday: 20, sunday: 25,
-  priceDivisor: 15, temperature: 0, bonusPercent: 10,
+  id: 'g1',
+  name: ' Süßes ',
+  weekday: 15,
+  saturday: 20,
+  sunday: 25,
+  priceDivisor: 15,
+  temperature: 0,
+  bonusPercent: 10,
 };
 
 describe('Warengruppen', () => {
@@ -13,7 +19,13 @@ describe('Warengruppen', () => {
   });
 
   it('werden bei unbrauchbaren Werten verworfen', () => {
-    for (const bad of [{ name: ' ' }, { weekday: '' }, { sunday: 101 }, { priceDivisor: 0 }, { temperature: 1.5 }]) {
+    for (const bad of [
+      { name: ' ' },
+      { weekday: '' },
+      { sunday: 101 },
+      { priceDivisor: 0 },
+      { temperature: 1.5 },
+    ]) {
       expect(toGroup({ ...sweets, ...bad })).toBeUndefined();
     }
   });

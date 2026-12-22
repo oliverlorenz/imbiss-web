@@ -2,7 +2,7 @@
 import { DEFAULT_GROUPS, MAX_PRICE, type Product } from '../game/rules';
 
 export const MAX_PRODUCTS = 10;
-export const MAX_NAME = 20;
+const MAX_NAME = 20;
 
 export interface CustomProduct extends Product {
   name: string;

@@ -5,12 +5,38 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "test": "vitest run",
-    "preview": "vite preview"
+    "test:coverage": "vitest run --coverage",
+    "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:types && npm run lint:knip && npm run lint:md",
+    "lint:eslint": "eslint .",
+    "lint:prettier": "prettier . --check",
+    "lint:types": "tsc --noEmit",
+    "lint:knip": "knip",
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
+    "format": "prettier . --write",
+    "prepare": "husky",
+    "complexity": "eslint src --rule \"sonarjs/cognitive-complexity: [warn, 0]\""
   },
   "devDependencies": {
-    "typescript": "^7.1.2",
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-check-file": "^3.3.2",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "husky": "^9.1.7",
+    "jsdom": "^31.3.0",
+    "knip": "^6.57.0",
+    "markdownlint-cli2": "^0.25.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

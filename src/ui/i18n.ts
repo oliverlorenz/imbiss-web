@@ -34,7 +34,8 @@ const de = {
   confirmQuit: 'Spiel abbrechen und neu beginnen?',
   // Produkte
   products: 'Eigene Produkte',
-  productsNote: 'Gilt ab dem nächsten neuen Spiel. Jedes vorrätige Produkt bringt mehr Kundschaft in seiner Warengruppe, wie dort eingestellt.',
+  productsNote:
+    'Gilt ab dem nächsten neuen Spiel. Jedes vorrätige Produkt bringt mehr Kundschaft in seiner Warengruppe, wie dort eingestellt.',
   productName: 'Name',
   productIcon: 'Symbol',
   productGroup: 'Warengruppe',
@@ -44,7 +45,8 @@ const de = {
   invalidProduct: 'Bitte Name und einen Preis von 1 bis 9999 angeben.',
   tooManyProducts: 'Mehr Produkte gehen nicht.',
   factorsTitle: 'Einflussfaktoren',
-  factorsNote: 'Zum Beispiel Regen, Ferien oder ein Fußballspiel. Gilt ab dem nächsten neuen Spiel.',
+  factorsNote:
+    'Zum Beispiel Regen, Ferien oder ein Fußballspiel. Gilt ab dem nächsten neuen Spiel.',
   editFactor: 'Faktor bearbeiten',
   newFactor: '+ Neuer Faktor',
   probabilityLabel: 'Wahrscheinlichkeit je Tag (%)',
@@ -121,15 +123,19 @@ const de = {
     emigrate: 'Da hilft nur eins: Auswandern nach Australien! (gutes Exil für Imbissbuden!)',
     cans: 'Wenn Sie sich in den nächsten Wochen nicht nur aus Dosen ernähren wollen, so sollten Sie sich etwas mehr anstrengen.',
     single: 'Ich hoffe, Sie haben keine Heiratspläne, denn Frauen sind ein teurer Luxus.',
-    afloat: 'Sie haben gut verdient, aber in diesen schweren Zeiten werden Sie sich kaum lange über Wasser halten können.',
-    microwave: 'Das war eine gute Leistung!!! Machen Sie ruhig so weiter und Sie können sich bald eine neue Mikrowelle leisten.',
-    hawaii: 'Das war sehr gut!!! Sie können getrost die Rente beantragen und sich auf Hawaii zur Ruhe setzen.',
+    afloat:
+      'Sie haben gut verdient, aber in diesen schweren Zeiten werden Sie sich kaum lange über Wasser halten können.',
+    microwave:
+      'Das war eine gute Leistung!!! Machen Sie ruhig so weiter und Sie können sich bald eine neue Mikrowelle leisten.',
+    hawaii:
+      'Das war sehr gut!!! Sie können getrost die Rente beantragen und sich auf Hawaii zur Ruhe setzen.',
     porsche: 'SPITZE! SUPER! PRIMA! PERFEKT! Der neue Porsche wird nächste Woche geliefert.',
   } satisfies Record<Rating, string>,
-  overflow: 'Ich muss das Spiel abbrechen, da die Kasse total überfüllt ist und sich Ihre Moneten bereits auf dem Fußboden stapeln.',
+  overflow:
+    'Ich muss das Spiel abbrechen, da die Kasse total überfüllt ist und sich Ihre Moneten bereits auf dem Fußboden stapeln.',
 };
 
-export type Texts = typeof de;
+type Texts = typeof de;
 
 const en: Texts = {
   locale: 'en-GB',
@@ -150,7 +156,8 @@ const en: Texts = {
   language: 'Language',
   currency: 'Currency',
   currencyNote: 'Only the display changes, the numbers stay the same.',
-  helpIntro: (symbol) => `You start with 10 ${symbol}. Earn as much as you can with your snack bar.`,
+  helpIntro: (symbol) =>
+    `You start with 10 ${symbol}. Earn as much as you can with your snack bar.`,
   helpDemand: 'Temperature, weekday and your prices decide how many customers come.',
   helpBuying: 'You can buy stock once a day, on weekdays only.',
   helpPrices: (coins) => `All prices are in ${coins}.`,
@@ -158,7 +165,8 @@ const en: Texts = {
   bossFooter: 'Please edit your text · press Esc or tap to return',
   confirmQuit: 'Quit this game and start over?',
   products: 'Your own products',
-  productsNote: 'Applies from the next new game. Every product in stock brings more customers to its category, as set for that category.',
+  productsNote:
+    'Applies from the next new game. Every product in stock brings more customers to its category, as set for that category.',
   productName: 'Name',
   productIcon: 'Icon',
   productGroup: 'Category',
@@ -186,7 +194,11 @@ const en: Texts = {
   sundayCustomers: 'Customers on Sunday',
   priceStep: (coin) => `One customer less per … ${coin} of the highest price`,
   weatherLabel: 'Weather',
-  weather: { '1': 'More when it is warm', '-1': 'More when it is cold', '0': 'Weather does not matter' },
+  weather: {
+    '1': 'More when it is warm',
+    '-1': 'More when it is cold',
+    '0': 'Weather does not matter',
+  },
   degreesStep: 'One customer difference per … °C',
   bonusLabel: 'Bonus per additional product (%), for three at most',
   saveGroup: 'Save category',
@@ -246,7 +258,8 @@ const en: Texts = {
     hawaii: 'Very good!!! You can safely retire and settle down in Hawaii.',
     porsche: 'TERRIFIC! SUPER! GREAT! PERFECT! Your new Porsche arrives next week.',
   },
-  overflow: 'I have to stop the game: the till is completely overflowing and your money is already piling up on the floor.',
+  overflow:
+    'I have to stop the game: the till is completely overflowing and your money is already piling up on the floor.',
 };
 
 export const LANGUAGES = { de, en };

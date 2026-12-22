@@ -10,7 +10,7 @@ export interface CatalogGroup extends GroupDef {
 }
 
 /** Erlaubter Bereich je Zahlenwert; `temperature` wird als Betrag mit Richtung geprüft. */
-export const LIMITS = {
+const LIMITS = {
   weekday: [0, 100],
   saturday: [0, 100],
   sunday: [0, 100],
@@ -21,7 +21,7 @@ export const LIMITS = {
 
 const KEY = 'imbiss.groups';
 
-export const isBuiltin = (id: string) => DEFAULT_GROUPS.some((g) => g.id === id);
+export const isBuiltin = (id: string): boolean => DEFAULT_GROUPS.some((g) => g.id === id);
 
 /** Liefert die Gruppe nur, wenn alle Werte brauchbar sind. */
 export function toGroup(input: unknown): CatalogGroup | undefined {
@@ -52,7 +52,9 @@ export function parseGroups(raw: string | null): CatalogGroup[] {
     // kein gültiges JSON
   }
   const builtin = DEFAULT_GROUPS.map((d) => list.find((g) => g.id === d.id) ?? { ...d });
-  const custom = list.filter((g, i) => !isBuiltin(g.id) && list.findIndex((o) => o.id === g.id) === i);
+  const custom = list.filter(
+    (g, i) => !isBuiltin(g.id) && list.findIndex((o) => o.id === g.id) === i,
+  );
   return [...builtin, ...custom.slice(0, MAX_CUSTOM_GROUPS)];
 }
 
