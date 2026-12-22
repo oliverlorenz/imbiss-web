@@ -27,6 +27,16 @@ Du hast 10 DM und 2 bis 30 Wochen Zeit. Kaufe ein (nur werktags, einmal am Tag),
 deine Preise in Pfennigen fest und öffne den Laden. Temperatur, Wochentag und Preise
 bestimmen die Kundschaft. `F7` ist die Chef-Taste.
 
+Unter „Einstellungen“ lassen sich Sprache (Deutsch, Englisch) und Währung wählen. Die
+Währung ändert nur die Anzeige, ohne Wechselkurs. Ohne eigene Wahl richtet sich die
+Sprache nach dem Browser.
+
+Dort lassen sich auch bis zu zehn **eigene Produkte** anlegen (Name, Symbol, Warengruppe,
+üblicher Einkaufspreis). Sie gelten ab dem nächsten neuen Spiel und werden nur im eigenen
+Browser gespeichert. Jedes vorrätige eigene Produkt bringt 10 % mehr Kundschaft in seiner
+Gruppe, höchstens 30 %. Mit den sieben Originalwaren spielt es sich
+unverändert.
+
 ## Verhältnis zum Original
 
 Die Spielregeln samt Eigenheiten sind aus der Rekonstruktion in

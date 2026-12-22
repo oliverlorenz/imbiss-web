@@ -100,6 +100,51 @@ describe('Verkaufstag', () => {
   });
 });
 
+describe('Eigene Produkte', () => {
+  const extras = [{ group: 'cold', basePrice: 60 }, { group: 'smoke', basePrice: 200 }] as const;
+  const own = (stock: number[], price: number[]): State => ({
+    ...newGame(2, seeded(1), [...extras]), temperature: 20, stock, price,
+  });
+  const price = [80, 80, 80, 90, 300, 200, 200, 85, 250];
+
+  it('erscheinen mit Angebot, Lager und Preis hinter den Originalen', () => {
+    const s = newGame(2, seeded(1), [...extras]);
+    expect([s.stock.length, s.price.length, s.offer.length]).toEqual([9, 9, 9]);
+    expect(wholesaleOffer(() => 0, 20, 0, [...extras]).slice(7)).toEqual([48, 133]);
+  });
+
+  it('bringen nur mit Vorrat zusätzliche Kundschaft', () => {
+    const without = sellDay(own([50, 50, 50, 50, 50, 50, 50, 0, 0], price), seeded(2)).report;
+    const stocked = sellDay(own([50, 50, 50, 50, 50, 50, 50, 50, 0], price), seeded(2)).report;
+    expect(stocked.customers - without.customers).toBe(2);
+  });
+
+  it('bringen höchstens 30 % mehr Kundschaft je Gruppe', () => {
+    const customers = (n: number) => {
+      const own = Array.from({ length: n }, () => ({ group: 'hot' as const, basePrice: 100 }));
+      const s = newGame(2, seeded(1), own);
+      const all = s.stock.map((_, i) => (i === 5 || i >= 7 ? 50 : 0));
+      return sellDay({ ...s, temperature: 0, stock: all, price: all.map(() => 100) }, seeded(2))
+        .report.customers;
+    };
+    expect([0, 1, 2, 3, 6].map(customers)).toEqual([25, 28, 31, 34, 34]);
+  });
+
+  it('werden verkauft und bilanziert', () => {
+    const s = own([0, 0, 0, 0, 0, 0, 0, 500, 500], price);
+    const { state: after, report } = sellDay(s, seeded(3));
+    expect(report.sold[7]).toBeGreaterThan(0);
+    expect(report.sold[8]).toBeGreaterThan(0);
+    expect(after.money).toBe(s.money + report.sold[7]! * 85 + report.sold[8]! * 250);
+    expect(after.offer).toHaveLength(9);
+  });
+
+  it('lassen sich einkaufen', () => {
+    const s = newGame(2, seeded(1), [...extras]);
+    expect(buy(s, [0, 0, 0, 0, 0, 0, 0, 2, 0]).stock[7]).toBe(2);
+  });
+});
+
 describe('Spielende', () => {
   it('nach der letzten Woche oder mit voller Kasse', () => {
     expect(isOver(state({ week: 2, day: 0 }))).toBe(true);
@@ -109,7 +154,8 @@ describe('Spielende', () => {
 
   it('bewertet den Schnitt pro Woche', () => {
     expect(verdict(state({ money: 1000 }))).toMatchObject({ perWeek: 5 });
-    expect(verdict(state({ money: 1000 })).text).toContain('Australien');
-    expect(verdict(state({ money: 2000 })).text).toContain('Dosen');
+    expect(verdict(state({ money: 1000 })).rating).toBe('emigrate');
+    expect(verdict(state({ money: 2000 })).rating).toBe('cans');
+    expect(verdict(state({ money: 1_000_000 }))).toMatchObject({ rating: undefined, overflow: true });
   });
 });

@@ -8,5 +8,10 @@ Framework). Sprache in Code, Doku und Commits: Deutsch.
 - `src/game/rules.ts` ist reine Logik ohne DOM, Zufall wird als `Rng` übergeben.
   Maßstab ist `src/imbiss.pas` im Repo `oliverlorenz/imbiss-pc`. Regeländerungen nur
   mit Test.
+- Sichtbare Texte stehen nur in `src/ui/i18n.ts`, für jede Sprache vollständig.
+  `rules.ts` liefert Schlüssel statt Text.
+- Eigene Produkte sind eine **bewusste Abweichung** vom Original. Ohne sie müssen die
+  Regeln exakt dem Original entsprechen (auch die Reihenfolge der Zufallszahlen).
+- Produktnamen und -symbole sind Nutzereingaben: vor `innerHTML` durch `escapeHtml`.
 - `src/ui/` rendert die Bildschirme, `assets/` stammt aus der Original-EXE.
 - Prüfen: `npm test`, `npm run build`, Oberfläche auch in 375 px Breite ansehen.

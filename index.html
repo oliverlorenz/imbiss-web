@@ -9,27 +9,48 @@
   <body>
     <header>
       <span class="logo">🌭 IMBISS</span>
-      <button class="ghost" data-action="help">Anleitung</button>
-      <button class="ghost" data-action="boss" title="F7">Chef kommt!</button>
-      <button class="ghost" data-action="quit">Neustart</button>
+      <button class="ghost" data-action="settings">⚙ <span data-i18n="settings"></span></button>
+      <button class="ghost" data-action="help" data-i18n="help"></button>
+      <button class="ghost" data-action="boss" title="F7" data-i18n="boss"></button>
+      <button class="ghost" data-action="quit" data-i18n="restart"></button>
     </header>
     <main id="app"></main>
 
     <dialog id="help">
-      <h2>Anleitung</h2>
-      <p>Du hast 10 DM Startkapital. Verdiene in deiner Imbissbude so viel wie möglich.</p>
+      <h2 data-i18n="help"></h2>
+      <p data-i18n="helpIntro"></p>
       <ul>
-        <li>Temperatur, Wochentag und deine Preise bestimmen die Kundschaft.</li>
-        <li>Einkaufen geht einmal pro Tag und nur an Wochentagen.</li>
-        <li>Alle Preise in Pfennigen.</li>
+        <li data-i18n="helpDemand"></li>
+        <li data-i18n="helpBuying"></li>
+        <li data-i18n="helpPrices"></li>
       </ul>
-      <p class="muted">Nach „IMBISS PC 5.4“ von Thomas Bauer (1991).</p>
-      <form method="dialog"><button>Schließen</button></form>
+      <p class="muted" data-i18n="helpCredit"></p>
+      <form method="dialog"><button data-i18n="close"></button></form>
+    </dialog>
+
+    <dialog id="settings">
+      <h2 data-i18n="settings"></h2>
+      <label class="field"><span data-i18n="language"></span><select id="language"></select></label>
+      <label class="field"><span data-i18n="currency"></span><select id="currency"></select></label>
+      <p class="muted" data-i18n="currencyNote"></p>
+
+      <h3 data-i18n="products"></h3>
+      <p class="muted" data-i18n="productsNote"></p>
+      <ul id="product-list"></ul>
+      <form id="product-form" novalidate>
+        <label class="field"><span data-i18n="productName"></span><input name="name" maxlength="20" autocomplete="off" /></label>
+        <label class="field"><span data-i18n="productIcon"></span><input name="icon" maxlength="8" autocomplete="off" placeholder="🧇" /></label>
+        <label class="field"><span data-i18n="productGroup"></span><select name="group"></select></label>
+        <label class="field"><span data-i18n="productPrice"></span><input name="basePrice" type="number" inputmode="numeric" min="1" max="9999" /></label>
+        <p id="product-error" class="error" role="alert"></p>
+        <button class="secondary" data-i18n="addProduct"></button>
+      </form>
+      <form method="dialog"><button data-i18n="close"></button></form>
     </dialog>
 
     <div id="boss" hidden>
       <pre></pre>
-      <footer>Bearbeiten Sie bitte Ihren Text · zurück mit <u>Esc</u> oder Antippen</footer>
+      <footer data-i18n="bossFooter"></footer>
     </div>
 
     <script type="module" src="/src/ui/main.ts"></script>

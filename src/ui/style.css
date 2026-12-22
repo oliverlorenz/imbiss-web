@@ -34,7 +34,7 @@ dd { margin: 0; font-weight: 700; }
 .stock { font-weight: 700; }
 .stepper { display: flex; gap: .25rem; }
 .stepper button { width: 2.5rem; padding: .4rem 0; }
-input[type='number'] {
+input:not([type='range']) {
   font: inherit; width: 100%; padding: .4rem; border-radius: .4rem; border: 1px solid #5555b0;
   background: #0b0b3b; color: var(--text); text-align: right;
 }
@@ -53,6 +53,16 @@ th, td { padding: .4rem; text-align: right; border-bottom: 1px solid #34349a; wh
 th:first-child { text-align: left; }
 .verdict { font-size: 1.15rem; color: var(--accent); max-width: 34rem; margin: 1.5rem auto; }
 .muted { color: var(--muted); }
+.field { display: block; margin-bottom: .75rem; }
+.field input { display: block; margin-top: .4rem; text-align: left; }
+#settings { width: min(30rem, calc(100% - 1rem)); }
+#product-form { margin-bottom: 1.25rem; }
+#product-list { list-style: none; padding: 0; }
+#product-list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .3rem 0; border-bottom: 1px solid #34349a; overflow-wrap: anywhere; }
+select {
+  font: inherit; display: block; width: 100%; margin-top: .4rem; padding: .5rem;
+  border-radius: .4rem; border: 1px solid #5555b0; background: var(--bg); color: var(--text);
+}
 dialog { background: var(--panel); color: var(--text); border: 2px solid var(--accent); border-radius: .8rem; max-width: 30rem; }
 dialog::backdrop { background: #000a; }
 #boss { position: fixed; inset: 0; background: #0000aa; color: #ccc; display: flex; flex-direction: column; padding: 1rem; z-index: 10; }
@@ -63,6 +73,9 @@ dialog::backdrop { background: #000a; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .ware { grid-template-columns: 1fr auto; }
   .stock { text-align: right; }
-  table { font-size: .75rem; }
-  th, td { padding: .35rem .15rem; }
+  table { font-size: .7rem; }
+  th, td { padding: .35rem .1rem; }
+  tbody th { white-space: normal; overflow-wrap: anywhere; }
+  td { font-variant-numeric: tabular-nums; }
+  th .icon { display: none; }
 }

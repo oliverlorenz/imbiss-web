@@ -2,15 +2,20 @@
 import text1 from '../../assets/chef_text1.txt?raw';
 import text2 from '../../assets/chef_text2.txt?raw';
 
+import textEn from './chef_text_en.txt?raw';
+import type { LanguageCode } from './i18n';
+
 const overlay = document.querySelector<HTMLElement>('#boss')!;
 const output = overlay.querySelector('pre')!;
 let timer: number | undefined;
 
-export function toggleBoss(show = overlay.hidden): void {
+export function toggleBoss(language: LanguageCode, show = overlay.hidden): void {
   window.clearInterval(timer);
   overlay.hidden = !show;
   if (!show) return;
-  const text = Math.random() < 0.5 ? text1 : text2;
+  // Die Originaltexte gibt es nur auf Deutsch
+  const german = Math.random() < 0.5 ? text1 : text2;
+  const text = language === 'de' ? german : textEn;
   let length = 0;
   output.textContent = '█';
   timer = window.setInterval(() => {
@@ -19,4 +24,7 @@ export function toggleBoss(show = overlay.hidden): void {
   }, 60);
 }
 
-overlay.addEventListener('click', () => toggleBoss(false));
+overlay.addEventListener('click', () => {
+  window.clearInterval(timer);
+  overlay.hidden = true;
+});
