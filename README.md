@@ -4,6 +4,8 @@ Die Imbissbuden-Simulation *IMBISS PC 5.4* (Thomas Bauer, 1991) als Browserspiel
 TypeScript: die alten Spielregeln und VGA-Bilder mit einer neuen Oberfläche für Maus
 und Touch.
 
+**[▶ Im Browser spielen](https://oliverlorenz.github.io/imbiss-web/)**
+
 | Einkaufen | Verkaufen |
 |:---:|:---:|
 | ![Einkauf](docs/einkauf.png) | ![Verkaufstag](docs/verkauf.png) |
