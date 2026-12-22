@@ -1,0 +1,9 @@
+[
+  {"group": "cold", "icon": "🍫", "name": {"de": "Schokoeis", "en": "Chocolate ice"}},
+  {"group": "cold", "icon": "🍦", "name": {"de": "Vanilleeis", "en": "Vanilla ice"}},
+  {"group": "cold", "icon": "🍓", "name": {"de": "Erdbeereis", "en": "Strawberry ice"}},
+  {"group": "cold", "icon": "🥤", "name": {"de": "Cola", "en": "Cola"}},
+  {"group": "smoke", "icon": "🚬", "name": {"de": "Zigaretten", "en": "Cigarettes"}},
+  {"group": "hot", "icon": "🌭", "name": {"de": "Bratwurst", "en": "Bratwurst"}},
+  {"group": "hot", "icon": "🍟", "name": {"de": "Pommes", "en": "Fries"}}
+]

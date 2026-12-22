@@ -1,8 +1,9 @@
 /** Formular für die Einflussfaktoren. */
+import { type CatalogFactor, toFactor, canAddFactor } from '../../factor/factor';
+import { saveFactors } from '../../factor/factor.storage';
+import { escapeHtml } from '../html';
 import { catalog, t } from '../context';
 import { queryOrFail } from '../dom';
-import { type CatalogFactor, MAX_FACTORS, saveFactors, toFactor } from '../factors';
-import { escapeHtml } from '../products';
 import { groupName } from './group-names';
 
 const factorForm = queryOrFail<HTMLFormElement>('#factor-form');
@@ -52,7 +53,7 @@ function updateFactors(next: CatalogFactor[], selected: string): void {
 
 function submitFactor(): void {
   const existing = catalog.factors.find((f) => f.id === factorPick.value);
-  if (!existing && catalog.factors.length >= MAX_FACTORS) {
+  if (!existing && !canAddFactor(catalog.factors)) {
     factorError.textContent = t().tooManyFactors;
     return;
   }

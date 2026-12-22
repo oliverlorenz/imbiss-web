@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_PRODUCTS, escapeHtml, parseProducts, toProduct } from './products';
+import { MAX_PRODUCTS, WARES, parseProducts, toProduct } from './product';
 
 const waffle = { name: ' Waffeln ', icon: '🧇', group: 'hot', basePrice: 90 };
+
+describe('Originalwaren', () => {
+  it('halten die Reihenfolge des Originals ein', () => {
+    expect(WARES.map((w) => w.group)).toEqual([
+      'cold',
+      'cold',
+      'cold',
+      'cold',
+      'smoke',
+      'hot',
+      'hot',
+    ]);
+  });
+});
 
 describe('Eigene Produkte', () => {
   it('werden bereinigt und bekommen ein Ersatz-Icon', () => {
@@ -17,9 +31,5 @@ describe('Eigene Produkte', () => {
   it('überstehen kaputten Speicher und halten die Obergrenze ein', () => {
     for (const raw of [null, 'x', '{}', '[null]']) expect(parseProducts(raw)).toEqual([]);
     expect(parseProducts(JSON.stringify(Array(30).fill(waffle)))).toHaveLength(MAX_PRODUCTS);
-  });
-
-  it('können kein HTML einschleusen', () => {
-    expect(escapeHtml('<img src=x onerror="a">')).not.toMatch(/[<>"]/);
   });
 });

@@ -1,8 +1,8 @@
 /** Von Spielbildschirmen und Einstellungsdialog gemeinsam genutzt: Einstellungen und Katalog. */
-import { loadFactors } from './factors';
-import { loadGroups } from './groups';
+import { loadFactors } from '../factor/factor.storage';
+import { loadGroups } from '../group/group.storage';
+import { loadProducts } from '../product/product.storage';
 import { LANGUAGES, type LanguageCode } from './i18n';
-import { loadProducts } from './products';
 import { formatMoney, loadSettings } from './settings';
 
 const groups = loadGroups();

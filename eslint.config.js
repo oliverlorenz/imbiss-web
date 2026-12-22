@@ -42,6 +42,29 @@ export default defineConfig(
       ],
     },
   },
+  // Abhängigkeiten laufen nur in eine Richtung: ui → game → product, factor → group → shared
+  ...Object.entries({
+    game: ['ui'],
+    product: ['ui', 'game', 'factor'],
+    factor: ['ui', 'game', 'product'],
+    group: ['ui', 'game', 'product', 'factor'],
+    shared: ['ui', 'game', 'product', 'factor', 'group'],
+  }).map(([folder, forbidden]) => ({
+    files: [`src/${folder}/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: forbidden.map((other) => `**/${other}/**`),
+              message: `${folder}/ darf nicht von ${forbidden.join(', ')} abhängen.`,
+            },
+          ],
+        },
+      ],
+    },
+  })),
   {
     files: ['**/*.test.ts'],
     extends: [vitest.configs.recommended],

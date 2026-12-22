@@ -1,4 +1,5 @@
-import { type DayReport, isOver } from '../../game/rules';
+import { type DayReport } from '../../game/sale';
+import { isOver } from '../../game/state';
 import { money, t } from '../context';
 import { currentState, onRefresh, show, todayLine, ware } from './session';
 

@@ -1,6 +1,6 @@
+import { type Sale, sellDay } from '../../game/sale';
 import coldImage from '../../../assets/verkauf_kalt.png';
 import warmImage from '../../../assets/verkauf_warm.png';
-import { type Sale, sellDay } from '../../game/rules';
 import { money, t } from '../context';
 import { queryOrFail } from '../dom';
 import { reportScreen } from './report-screen';

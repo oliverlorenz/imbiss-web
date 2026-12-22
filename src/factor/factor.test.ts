@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_FACTORS, parseFactors, toFactor } from './factors';
+import { MAX_FACTORS, parseFactors, toFactor } from './factor';
 
 const rain = {
   id: 'f1',

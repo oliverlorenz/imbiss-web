@@ -1,5 +1,14 @@
-/** Selbst angelegte Einflussfaktoren wie Regen oder Ferien, gespeichert im Browser. */
-import type { Factor } from '../game/rules';
+/** Einflussfaktoren wie Regen oder Ferien. */
+import type { Rng } from '../shared/random';
+
+/** Zusätzlicher Einfluss, der an manchen Tagen auf die Kundschaft wirkt. */
+export interface Factor {
+  id: string;
+  /** Wahrscheinlichkeit je Tag in Prozent */
+  probability: number;
+  /** Änderung der Kundschaft in Prozent je Warengruppe */
+  effects: Record<string, number>;
+}
 
 export const MAX_FACTORS = 8;
 const MIN_EFFECT = -100;
@@ -11,7 +20,6 @@ export interface CatalogFactor extends Factor {
   icon: string;
 }
 
-const KEY = 'imbiss.factors';
 const isInt = (value: number, min: number, max: number): boolean =>
   Number.isInteger(value) && value >= min && value <= max;
 
@@ -46,18 +54,22 @@ export function parseFactors(raw: string | null): CatalogFactor[] {
   }
 }
 
-export function loadFactors(): CatalogFactor[] {
-  try {
-    return parseFactors(localStorage.getItem(KEY));
-  } catch {
-    return []; // Speicher gesperrt
-  }
+export function canAddFactor(factors: readonly Factor[]): boolean {
+  return factors.length < MAX_FACTORS;
 }
 
-export function saveFactors(factors: CatalogFactor[]): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(factors));
-  } catch {
-    // Speicher gesperrt: gilt dann nur für diese Sitzung
-  }
+/** Ohne Faktoren wird nicht gewürfelt, damit die Zufallsfolge des Originals bleibt. */
+export function rollFactors(rng: Rng, factors: readonly Factor[]): string[] {
+  return factors.filter((f) => rng() * 100 < f.probability).map((f) => f.id);
+}
+
+/** Aktive Faktoren wirken zusammen: Änderung der Kundschaft einer Gruppe in Prozent. */
+export function factorPercent(
+  factors: readonly Factor[],
+  active: readonly string[],
+  group: string,
+): number {
+  return factors
+    .filter((f) => active.includes(f.id))
+    .reduce((sum, f) => sum + (f.effects[group] ?? 0), 0);
 }

@@ -1,5 +1,21 @@
-/** Selbst angelegte Produkte, gespeichert im Browser. */
-import { DEFAULT_GROUPS, MAX_PRICE, type Product } from '../game/rules';
+/** Waren: die Originalwaren und selbst angelegte Produkte. */
+import { DEFAULT_GROUPS } from '../group/group';
+import wares from './wares.json';
+
+/** Originalwaren. Die Reihenfolge ist fest, Preisformeln und Kundenlose hängen daran. */
+export const WARES = wares;
+export const WARE_COUNT = WARES.length;
+
+/** Höchster Preis in Pfennigen, für Einkauf und Verkauf. */
+export const MAX_PRICE = 9999;
+
+/** Selbst angelegtes Produkt; in allen Listen hinter den Originalwaren. */
+export interface Product {
+  /** `id` der Warengruppe */
+  group: string;
+  /** Üblicher Einkaufspreis, um den das Tagesangebot schwankt */
+  basePrice: number;
+}
 
 export const MAX_PRODUCTS = 10;
 const MAX_NAME = 20;
@@ -8,8 +24,6 @@ export interface CustomProduct extends Product {
   name: string;
   icon: string;
 }
-
-const KEY = 'imbiss.products';
 
 /** Bereinigt eine Eingabe; liefert nichts, wenn sie unbrauchbar ist. */
 export function toProduct(
@@ -43,23 +57,11 @@ export function parseProducts(
   }
 }
 
-export function loadProducts(groups: readonly { id: string }[]): CustomProduct[] {
-  try {
-    return parseProducts(localStorage.getItem(KEY), groups);
-  } catch {
-    return []; // Speicher gesperrt
-  }
+export function canAddProduct(products: readonly Product[]): boolean {
+  return products.length < MAX_PRODUCTS;
 }
 
-export function saveProducts(products: CustomProduct[]): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(products));
-  } catch {
-    // Speicher gesperrt: gilt dann nur für diese Sitzung
-  }
-}
-
-/** Für Text, der in HTML eingesetzt wird. */
-export function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Gruppen mit eigenen Produkten dürfen nicht gelöscht werden. */
+export function usesGroup(products: readonly Product[], group: string): boolean {
+  return products.some((p) => p.group === group);
 }
