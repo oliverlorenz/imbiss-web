@@ -1,0 +1,5 @@
+[
+  {"id": "cold", "name": {"de": "Kalt (wie Eis, Cola)", "en": "Cold (like ice cream, cola)"}, "weekday": 20, "saturday": 25, "sunday": 30, "priceDivisor": 10, "temperature": 4, "bonusPercent": 10},
+  {"id": "hot", "name": {"de": "Warm (wie Bratwurst)", "en": "Hot (like bratwurst)"}, "weekday": 30, "saturday": 40, "sunday": 40, "priceDivisor": 20, "temperature": -3, "bonusPercent": 10},
+  {"id": "smoke", "name": {"de": "Rauchwaren", "en": "Tobacco"}, "weekday": 10, "saturday": 12, "sunday": 15, "priceDivisor": 100, "temperature": 0, "bonusPercent": 10}
+]

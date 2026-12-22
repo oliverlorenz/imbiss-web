@@ -1,4 +1,4 @@
-import { verdict } from '../../game/rules';
+import { verdict } from '../../game/verdict';
 import { money, t } from '../context';
 import { currentState, onRefresh, show } from './session';
 

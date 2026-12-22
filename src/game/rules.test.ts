@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DEFAULT_GROUPS,
-  type Rng,
-  type State,
-  between,
-  buy,
-  isOver,
-  newGame,
-  sellDay,
-  setPrice,
-  verdict,
-  wholesaleOffer,
-} from './rules';
+import { DEFAULT_GROUPS } from '../group/group';
+import { type Rng, between } from '../shared/random';
+import { wholesaleOffer } from './offer';
+import { buy, setPrice } from './purchase';
+import { sellDay } from './sale';
+import { type State, isOver, newGame } from './state';
+import { verdict } from './verdict';
 
 /** Reproduzierbarer Zufall (mulberry32). */
 function seeded(seed: number): Rng {

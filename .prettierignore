@@ -1,5 +1,6 @@
 dist/
 coverage/
 package-lock.json
-src/game/data.json
+src/group/groups.json
+src/product/wares.json
 *.md

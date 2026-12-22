@@ -2,6 +2,7 @@
  * Einstellungen, im Browser gespeichert. Die Währung ändert nur die Anzeige:
  * gerechnet wird weiter in Hundertsteln, ohne Wechselkurs.
  */
+import { readStored, writeStored } from '../shared/storage';
 import { LANGUAGES, type LanguageCode } from './i18n';
 
 export const CURRENCIES = { DM: 'DM', EUR: '€', CHF: 'CHF', USD: '$', GBP: '£' } as const;
@@ -38,20 +39,10 @@ export function parseSettings(raw: string | null, browser = 'de'): Settings {
 }
 
 export function loadSettings(): Settings {
-  try {
-    return parseSettings(localStorage.getItem(KEY), navigator.language);
-  } catch {
-    return parseSettings(null, navigator.language); // Speicher gesperrt
-  }
+  return parseSettings(readStored(KEY), navigator.language);
 }
 
-export function saveSettings(settings: Settings): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(settings));
-  } catch {
-    // Speicher gesperrt: gilt dann nur für diese Sitzung
-  }
-}
+export const saveSettings = (settings: Settings): void => writeStored(KEY, settings);
 
 export function formatMoney(hundredths: number, { currency, language }: Settings): string {
   const amount = (hundredths / 100).toLocaleString(LANGUAGES[language].locale, {

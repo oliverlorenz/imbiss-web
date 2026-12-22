@@ -1,5 +1,33 @@
-/** Warengruppen: angepasste Originalgruppen und eigene, gespeichert im Browser. */
-import { DEFAULT_GROUPS, type GroupDef } from '../game/rules';
+/** Warengruppen: die drei Originalgruppen und eigene. */
+import originals from './groups.json';
+
+/** Warengruppe mit den Werten, die ihre Kundschaft bestimmen. */
+export interface GroupDef {
+  id: string;
+  /** Grundkundschaft Montag bis Freitag, am Samstag und am Sonntag */
+  weekday: number;
+  saturday: number;
+  sunday: number;
+  /** Je so viele Pfennig höchster Verkaufspreis kommt ein Kunde weniger */
+  priceDivisor: number;
+  /** Je so viele °C ein Kunde mehr (positiv) oder weniger (negativ); 0: Wetter egal */
+  temperature: number;
+  /** Zuschlag in Prozent je zusätzlichem vorrätigem Produkt */
+  bonusPercent: number;
+}
+
+/** Die drei Gruppen des Originals, Werte aus `groups.json`. */
+export const DEFAULT_GROUPS: readonly GroupDef[] = originals.map(
+  ({ name: _, ...values }) => values,
+);
+
+/** Vorauswahl, wenn eine gewählte Gruppe wegfällt. */
+export const FIRST_GROUP = 'cold';
+
+/** Namen einer Originalgruppe je Sprache; eigene Gruppen haben keine. */
+export function originalGroupNames(id: string): { de: string; en: string } | undefined {
+  return originals.find((g) => g.id === id)?.name;
+}
 
 export const MAX_CUSTOM_GROUPS = 5;
 const MAX_NAME = 20;
@@ -18,8 +46,6 @@ const LIMITS = {
   temperature: [-50, 50],
   bonusPercent: [0, 50],
 } as const;
-
-const KEY = 'imbiss.groups';
 
 export const isBuiltin = (id: string): boolean => DEFAULT_GROUPS.some((g) => g.id === id);
 
@@ -58,18 +84,12 @@ export function parseGroups(raw: string | null): CatalogGroup[] {
   return [...builtin, ...custom.slice(0, MAX_CUSTOM_GROUPS)];
 }
 
-export function loadGroups(): CatalogGroup[] {
-  try {
-    return parseGroups(localStorage.getItem(KEY));
-  } catch {
-    return parseGroups(null); // Speicher gesperrt
-  }
+export function canAddGroup(groups: readonly CatalogGroup[]): boolean {
+  return groups.length < DEFAULT_GROUPS.length + MAX_CUSTOM_GROUPS;
 }
 
-export function saveGroups(groups: CatalogGroup[]): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(groups));
-  } catch {
-    // Speicher gesperrt: gilt dann nur für diese Sitzung
-  }
+/** Setzt eine Originalgruppe auf ihre ursprünglichen Werte zurück. */
+export function resetGroup(groups: readonly CatalogGroup[], id: string): CatalogGroup[] {
+  const original = DEFAULT_GROUPS.find((g) => g.id === id);
+  return groups.map((g) => (g.id === id && original ? { ...original } : g));
 }

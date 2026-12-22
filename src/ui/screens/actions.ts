@@ -1,5 +1,6 @@
 /** Verbindet die Bedienelemente der Seite mit den Spielbildschirmen. */
-import { buy, isOver, newGame } from '../../game/rules';
+import { buy } from '../../game/purchase';
+import { isOver, newGame } from '../../game/state';
 import { toggleBoss } from '../boss';
 import { catalog, preferences, t } from '../context';
 import { queryOrFail } from '../dom';

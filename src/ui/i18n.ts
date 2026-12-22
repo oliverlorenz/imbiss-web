@@ -1,8 +1,8 @@
 /**
  * Texte der Oberfläche. `en` muss dieselbe Form haben wie `de`.
- * Namen der Waren und Warengruppen stehen in `../game/data.json`.
+ * Namen der Waren und Warengruppen stehen in `../product/wares.json` und `../group/groups.json`.
  */
-import type { Rating } from '../game/rules';
+import type { Rating } from '../game/verdict';
 
 const de = {
   locale: 'de-DE',

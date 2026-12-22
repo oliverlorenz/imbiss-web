@@ -48,8 +48,8 @@ Browser gespeichert. Jedes vorrätige eigene Produkt bringt mehr Kundschaft in s
 Gruppe (Vorgabe 10 %, gezählt werden höchstens drei). Mit den sieben Originalwaren spielt es sich
 unverändert.
 
-Die Stammdaten (Waren, Warengruppen und ihre Werte) stehen in
-[`src/game/data.json`](src/game/data.json).
+Die Stammdaten stehen in [`src/product/wares.json`](src/product/wares.json) (Waren) und
+[`src/group/groups.json`](src/group/groups.json) (Warengruppen und ihre Werte).
 
 ## Verhältnis zum Original
 

@@ -1,9 +1,18 @@
 /** Formular für die Warengruppen. */
-import { DEFAULT_GROUPS } from '../../game/rules';
+import {
+  DEFAULT_GROUPS,
+  type CatalogGroup,
+  isBuiltin,
+  toGroup,
+  canAddGroup,
+  resetGroup,
+  FIRST_GROUP,
+} from '../../group/group';
+import { saveGroups } from '../../group/group.storage';
+import { usesGroup } from '../../product/product';
 import { catalog, t } from '../context';
 import { queryOrFail } from '../dom';
-import { type CatalogGroup, MAX_CUSTOM_GROUPS, isBuiltin, saveGroups, toGroup } from '../groups';
-import { FIRST_GROUP, groupName } from './group-names';
+import { groupName } from './group-names';
 
 const groupForm = queryOrFail<HTMLFormElement>('#group-form');
 const groupPick = queryOrFail<HTMLSelectElement>('#group-pick');
@@ -25,7 +34,7 @@ function fillGroupForm(): void {
   const group = catalog.groups.find((g) => g.id === groupPick.value);
   // Eine neue Gruppe startet mit den Werten der letzten Originalgruppe
   const values = group ?? DEFAULT_GROUPS[DEFAULT_GROUPS.length - 1];
-  if (!values) throw new Error('Keine Warengruppen in data.json');
+  if (!values) throw new Error('Keine Originalgruppen');
   const direction = Math.sign(values.temperature);
   groupInput('name').value = group ? groupName(group) : '';
   groupInput('name').disabled = !!group && isBuiltin(group.id);
@@ -62,7 +71,7 @@ function updateGroups(next: CatalogGroup[], selected: string): void {
 
 function submitGroup(): void {
   const existing = catalog.groups.find((g) => g.id === groupPick.value);
-  if (!existing && catalog.groups.length >= DEFAULT_GROUPS.length + MAX_CUSTOM_GROUPS) {
+  if (!existing && !canAddGroup(catalog.groups)) {
     groupError.textContent = t().tooManyGroups;
     return;
   }
@@ -100,13 +109,8 @@ function handleGroupButton(event: Event): void {
   if (!button) return;
   const id = groupPick.value;
   if (button.hasAttribute('data-reset')) {
-    const original = DEFAULT_GROUPS.find((g) => g.id === id);
-    if (!original) return;
-    updateGroups(
-      catalog.groups.map((g) => (g.id === id ? { ...original } : g)),
-      id,
-    );
-  } else if (catalog.products.some((p) => p.group === id)) {
+    updateGroups(resetGroup(catalog.groups, id), id);
+  } else if (usesGroup(catalog.products, id)) {
     groupError.textContent = t().groupInUse;
   } else {
     updateGroups(

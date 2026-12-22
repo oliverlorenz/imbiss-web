@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_GROUPS } from '../game/rules';
-import { MAX_CUSTOM_GROUPS, parseGroups, toGroup } from './groups';
+import { DEFAULT_GROUPS, MAX_CUSTOM_GROUPS, parseGroups, toGroup } from './group';
 
 const sweets = {
   id: 'g1',
@@ -12,6 +11,13 @@ const sweets = {
   temperature: 0,
   bonusPercent: 10,
 };
+
+describe('Originalgruppen', () => {
+  it('stehen in fester Reihenfolge und enthalten nur erlaubte Werte', () => {
+    expect(DEFAULT_GROUPS.map((g) => g.id)).toEqual(['cold', 'hot', 'smoke']);
+    for (const group of DEFAULT_GROUPS) expect(toGroup(group)).toEqual(group);
+  });
+});
 
 describe('Warengruppen', () => {
   it('werden bereinigt', () => {

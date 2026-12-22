@@ -1,4 +1,6 @@
-import { type State, MAX_PRICE, canBuy, isWeekend, orderCost, setPrice } from '../../game/rules';
+import { type State, isWeekend } from '../../game/state';
+import { MAX_PRICE } from '../../product/product';
+import { canBuy, orderCost, setPrice, fitsInStock, MAX_QUANTITY } from '../../game/purchase';
 import { coin, money, t } from '../context';
 import { queryOrFail } from '../dom';
 import { app, currentState, onRefresh, session, show, todayLine, ware } from './session';
@@ -29,7 +31,7 @@ export function dayScreen(): void {
           <small>${shopping ? t().purchaseAt(s.offer[i] ?? 0, coin()) : t().purchase}</small>
           <div class="stepper">
             <button data-step="-1" data-ware="${i}" ${shopping ? '' : 'disabled'} aria-label="${t().less(name)}">−</button>
-            <input type="number" inputmode="numeric" min="0" max="999" value="${session.order[i]}" data-order="${i}" ${shopping ? '' : 'disabled'} aria-label="${t().quantity(name)}" />
+            <input type="number" inputmode="numeric" min="0" max="${MAX_QUANTITY}" value="${session.order[i]}" data-order="${i}" ${shopping ? '' : 'disabled'} aria-label="${t().quantity(name)}" />
             <button data-step="1" data-ware="${i}" ${shopping ? '' : 'disabled'} aria-label="${t().more(name)}">+</button>
           </div>
         </div>
@@ -60,7 +62,7 @@ const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
 function updateOrder(): void {
   const s = currentState();
   const cost = orderCost(s, session.order);
-  const tooMuch = cost > s.money || session.order.some((n, i) => (s.stock[i] ?? 0) + n >= 1000);
+  const tooMuch = cost > s.money || !fitsInStock(s, session.order);
   const info = queryOrFail<HTMLElement>('#order-info', app);
   info.textContent = t().order(money(cost)) + (cost > s.money ? ` – ${t().tooExpensive}` : '');
   info.classList.toggle('error', tooMuch);
@@ -69,7 +71,7 @@ function updateOrder(): void {
 }
 
 export function changeOrder(ware: number, amount: number): void {
-  session.order[ware] = Math.min(999, Math.max(0, Math.trunc(amount) || 0));
+  session.order[ware] = Math.min(MAX_QUANTITY, Math.max(0, Math.trunc(amount) || 0));
   queryOrFail<HTMLInputElement>(`[data-order="${ware}"]`, app).value = String(session.order[ware]);
   updateOrder();
 }

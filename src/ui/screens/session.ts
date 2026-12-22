@@ -1,9 +1,10 @@
 /** Stand des laufenden Spiels und das, was alle Spielbildschirme brauchen. */
-import { type State, WARE_COUNT, WARES } from '../../game/rules';
+import { type State } from '../../game/state';
+import { WARE_COUNT, WARES, type CustomProduct } from '../../product/product';
+import { type CatalogFactor } from '../../factor/factor';
+import { escapeHtml } from '../html';
 import { preferences, t } from '../context';
 import { queryOrFail } from '../dom';
-import type { CatalogFactor } from '../factors';
-import { type CustomProduct, escapeHtml } from '../products';
 
 export const app = queryOrFail('#app');
 

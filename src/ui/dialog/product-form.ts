@@ -1,8 +1,11 @@
 /** Formular und Liste für eigene Produkte. */
+import { type CustomProduct, toProduct, canAddProduct } from '../../product/product';
+import { escapeHtml } from '../html';
+import { saveProducts } from '../../product/product.storage';
+import { FIRST_GROUP } from '../../group/group';
 import { catalog, coin, t } from '../context';
 import { queryOrFail } from '../dom';
-import { type CustomProduct, MAX_PRODUCTS, escapeHtml, saveProducts, toProduct } from '../products';
-import { FIRST_GROUP, groupLabel, groupName } from './group-names';
+import { groupLabel, groupName } from './group-names';
 
 const productForm = queryOrFail<HTMLFormElement>('#product-form');
 const productList = queryOrFail<HTMLUListElement>('#product-list');
@@ -37,7 +40,7 @@ function updateProducts(next: CustomProduct[]): void {
 }
 
 function submitProduct(): void {
-  if (catalog.products.length >= MAX_PRODUCTS) {
+  if (!canAddProduct(catalog.products)) {
     productError.textContent = t().tooManyProducts;
     return;
   }

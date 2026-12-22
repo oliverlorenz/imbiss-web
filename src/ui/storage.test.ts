@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
+import { loadFactors, saveFactors } from '../factor/factor.storage';
+import { loadGroups, saveGroups } from '../group/group.storage';
+import { loadProducts, saveProducts } from '../product/product.storage';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadFactors, saveFactors } from './factors';
-import { loadGroups, saveGroups } from './groups';
-import { loadProducts, saveProducts } from './products';
 import { loadSettings, saveSettings } from './settings';
 
 afterEach(() => {
